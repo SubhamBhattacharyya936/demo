@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Manage Banners</title>
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --danger-color: #f72585;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --gray-color: #6c757d;
+            --border-color: #dee2e6;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            margin: 0;
+            padding: 0;
+            color: var(--dark-color);
+        }
+
+        /* Header Styles */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background-color: white;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--primary-color);
+        }
+
+        .logo-icon {
+            font-size: 1.5rem;
+        }
+
+        .logout-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .logout-btn:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        /* Navigation Styles */
+        nav {
+            display: flex;
+            gap: 0.5rem;
+            background: white;
+            padding: 1rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+            overflow-x: auto;
+        }
+
+        nav a {
+            text-decoration: none;
+            border: none;
+            background: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            white-space: nowrap;
+            transition: var(--transition);
+            color: var(--dark-color);
+        }
+
+        nav a:hover {
+            background-color: rgba(67, 97, 238, 0.1);
+            color: var(--primary-color);
+        }
+
+        nav a.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        nav a.active:hover {
+            background-color: var(--secondary-color);
+        }
+
+        /* Main Content Styles */
+        main {
+            padding: 1.5rem;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 992px) {
+            .container {
+                flex-direction: row;
+            }
+        }
+
+        /* Form Section */
+        .form-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: var(--shadow);
+            flex: 1;
+        }
+
+        .form-section h2 {
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+
+        .form-section input[type="text"] {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            transition: var(--transition);
+        }
+
+        .form-section input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+
+        /* Image Upload Styles */
+        .image-upload-container {
+            border: 1px dashed var(--border-color);
+            padding: 15px;
+            border-radius: 8px;
+            background: #f9f9f9;
+            margin-bottom: 1rem;
+        }
+        
+        .image-preview {
+            width: 100%;
+            height: 150px;
+            background: #f0f0f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .image-preview__image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        
+        .image-preview__default-text {
+            color: var(--gray-color);
+            font-size: 14px;
+        }
+        
+        .image-upload-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-upload {
+            flex: 1;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: var(--transition);
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-upload:hover {
+            background: var(--secondary-color);
+        }
+        
+        .btn-remove {
+            padding: 8px 12px;
+            background: var(--danger-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: var(--transition);
+            margin-top: 10px;
+            width: 100%;
+        }
+        
+        .btn-remove:hover {
+            background: #d91a6b;
+        }
+
+        /* List Section */
+        .list-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: var(--shadow);
+            flex: 2;
+        }
+
+        .search-container {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-container input {
+            width: 100%;
+            padding: 0.75rem 0.75rem 0.75rem 2.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            transition: var(--transition);
+        }
+
+        .search-container input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            font-weight: 600;
+            color: var(--dark-color);
+            background-color: rgba(248, 249, 250, 0.7);
+            position: sticky;
+            top: 0;
+        }
+
+        tr:hover {
+            background-color: rgba(67, 97, 238, 0.05);
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .action-btn {
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 0.25rem;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .edit {
+            color: var(--primary-color);
+            background-color: rgba(67, 97, 238, 0.1);
+        }
+
+        .edit:hover {
+            background-color: rgba(67, 97, 238, 0.2);
+        }
+
+        .delete {
+            color: var(--danger-color);
+            background-color: rgba(247, 37, 133, 0.1);
+        }
+
+        .delete:hover {
+            background-color: rgba(247, 37, 133, 0.2);
+        }
+
+        .banner-image {
+            width: 120px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 0.25rem;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 1rem;
+            right: 1rem;
+            padding: 1rem 1.5rem;
+            background-color: #4cc9f0;
+            color: white;
+            border-radius: 0.5rem;
+            box-shadow: var(--shadow);
+            z-index: 1100;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.error {
+            background-color: var(--danger-color);
+        }
+
+        .toast-icon {
+            font-size: 1.25rem;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: var(--gray-color);
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--border-color);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            header {
+                padding: 0.75rem 1rem;
+            }
+
+            nav {
+                padding: 0.75rem 1rem;
+            }
+
+            main {
+                padding: 1rem;
+            }
+
+            .form-section, .list-section {
+                padding: 1rem;
+            }
+
+            th, td {
+                padding: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <span class="logo-icon">🖼️</span>
+            <span>Admin Panel</span>
+        </div>
+        <button class="logout-btn" id="logoutBtn">Logout</button>
+    </header>
+
+    <nav>
+        <a href="#">Categories</a>
+        <a href="#">Users</a>
+        <a href="#">Products</a>
+        <a href="#">Orders</a>
+        <a href="#" class="active">Banners</a>
+        <a href="#">Reports</a>
+        <a href="#">Feedback</a>
+    </nav>
+
+    <main>
+        <div class="container">
+            <!-- Add Banner Form -->
+            <div class="form-section">
+                <h2>Add New Banner</h2>
+                <p>Upload promotional banners to display on your website.</p>
+                
+                <div class="form-group">
+                    <label for="bannerTitle">Banner Title</label>
+                    <input type="text" id="bannerTitle" placeholder="e.g., Summer Sale, New Collection">
+                </div>
+                
+                <div class="form-group">
+                    <label>Banner Image</label>
+                    <div class="image-upload-container" id="bannerImageContainer">
+                        <div class="image-preview" id="bannerImagePreview">
+                            <img src="" alt="Preview" class="image-preview__image" style="display: none;">
+                            <span class="image-preview__default-text">No image selected</span>
+                        </div>
+                        <input type="file" id="bannerImage" accept="image/*" style="display: none;">
+                        <button type="button" class="btn-upload" onclick="document.getElementById('bannerImage').click()">
+                            Upload Image
+                        </button>
+                        <button type="button" class="btn-remove" id="removeBannerImage" style="display: none;" onclick="removeBannerImage()">
+                            Remove Image
+                        </button>
+                    </div>
+                </div>
+                
+                <button class="btn-upload" onclick="addBanner()">Add Banner</button>
+            </div>
+
+            <!-- Banner List -->
+            <div class="list-section">
+                <h2>Banner List</h2>
+                <p>Manage existing banners displayed on your website.</p>
+                
+                <div class="search-container">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="searchBanners" placeholder="Search banners..." onkeyup="searchBanners()">
+                </div>
+                
+                <table id="bannerTable">
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Title</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Banners will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <span class="toast-icon">✓</span>
+        <span id="toast-message">Banner added successfully!</span>
+    </div>
+
+    <script>
+        let banners = [
+            { 
+                id: 1, 
+                title: "Summer Sale", 
+                image: "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='120' viewBox='0 0 240 120'%3E%3Crect fill='%23dddddd' width='240' height='120'/%3E%3Ctext fill='%23666666' font-family='sans-serif' font-size='16' x='120' y='60' text-anchor='middle'%3ESummer Sale Banner%3C/text%3E%3C/svg%3E"
+            },
+            { 
+                id: 2, 
+                title: "New Collection", 
+                image: "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='120' viewBox='0 0 240 120'%3E%3Crect fill='%23dddddd' width='240' height='120'/%3E%3Ctext fill='%23666666' font-family='sans-serif' font-size='16' x='120' y='60' text-anchor='middle'%3ENew Collection Banner%3C/text%3E%3C/svg%3E"
+            }
+        ];
+        
+        let currentBannerImage = null;
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            renderBannerTable();
+            setupImageUpload();
+        });
+
+        // Set up image upload functionality
+        function setupImageUpload() {
+            document.getElementById('bannerImage').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                if (!file.type.match('image.*')) {
+                    showToast('Please select an image file (JPEG, PNG, etc.)', true);
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('bannerImagePreview');
+                    const img = preview.querySelector('.image-preview__image');
+                    const text = preview.querySelector('.image-preview__default-text');
+                    
+                    img.src = e.target.result;
+                    img.style.display = 'block';
+                    text.style.display = 'none';
+                    
+                    document.getElementById('removeBannerImage').style.display = 'block';
+                    currentBannerImage = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Remove banner image
+        function removeBannerImage() {
+            const preview = document.getElementById('bannerImagePreview');
+            const img = preview.querySelector('.image-preview__image');
+            const text = preview.querySelector('.image-preview__default-text');
+            
+            img.src = '';
+            img.style.display = 'none';
+            text.style.display = 'block';
+            
+            document.getElementById('bannerImage').value = '';
+            document.getElementById('removeBannerImage').style.display = 'none';
+            currentBannerImage = null;
+        }
+
+        // Render the banner table
+        function renderBannerTable() {
+            const tableBody = document.querySelector("#bannerTable tbody");
+            tableBody.innerHTML = '';
+            
+            if (banners.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="3" class="empty-state">
+                            <div class="empty-icon">🖼️</div>
+                            <p>No banners found. Add your first banner!</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            banners.forEach(banner => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><img src="${banner.image}" alt="${banner.title}" class="banner-image"></td>
+                    <td>${banner.title}</td>
+                    <td>
+                        <div class="action-btns">
+                            <span class="action-btn edit" onclick="editBanner(this)" title="Edit">✏️</span>
+                            <span class="action-btn delete" onclick="deleteBanner(this)" title="Delete">🗑️</span>
+                        </div>
+                    </td>
+                `;
+                row.dataset.id = banner.id;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Show toast notification
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            
+            toastMessage.textContent = message;
+            toast.className = isError ? 'toast error' : 'toast';
+            
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Add new banner
+        function addBanner() {
+            const title = document.getElementById("bannerTitle").value.trim();
+            
+            if (!title) {
+                showToast("Please enter a banner title", true);
+                return;
+            }
+            
+            if (!currentBannerImage) {
+                showToast("Please upload a banner image", true);
+                return;
+            }
+            
+            const newBanner = {
+                id: Date.now(),
+                title: title,
+                image: currentBannerImage
+            };
+            
+            banners.push(newBanner);
+            renderBannerTable();
+            
+            // Reset form
+            document.getElementById("bannerTitle").value = "";
+            removeBannerImage();
+            
+            showToast("Banner added successfully!");
+        }
+
+        // Delete banner
+        function deleteBanner(btn) {
+            if (confirm("Are you sure you want to delete this banner?")) {
+                const row = btn.closest("tr");
+                const bannerId = parseInt(row.dataset.id);
+                
+                banners = banners.filter(banner => banner.id !== bannerId);
+                renderBannerTable();
+                
+                showToast("Banner deleted successfully!");
+            }
+        }
+
+        // Edit banner (placeholder - would need a modal like in categories example)
+        function editBanner(btn) {
+            showToast("Edit functionality would be implemented here", false);
+            // In a real implementation, this would open an edit modal
+        }
+
+        // Search banners
+        function searchBanners() {
+            const filter = document.getElementById("searchBanners").value.toLowerCase();
+            const rows = document.querySelectorAll("#bannerTable tbody tr");
+            
+            rows.forEach(row => {
+                if (row.classList.contains('empty-state')) return;
+                
+                const title = row.cells[1].innerText.toLowerCase();
+                row.style.display = title.includes(filter) ? "" : "none";
+            });
+        }
+
+        // Logout button
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            if (confirm('Are you sure you want to logout?')) {
+                showToast('Logged out successfully!');
+                // In a real app, you would redirect to logout page
+                // window.location.href = '/logout';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Manage Users</title>
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --danger-color: #f72585;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --gray-color: #6c757d;
+            --border-color: #dee2e6;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            margin: 0;
+            padding: 0;
+            color: var(--dark-color);
+        }
+
+        /* Header Styles */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background-color: white;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--primary-color);
+        }
+
+        .logo-icon {
+            font-size: 1.5rem;
+        }
+
+        .logout-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .logout-btn:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        /* Navigation Styles */
+        nav {
+            display: flex;
+            gap: 0.5rem;
+            background: white;
+            padding: 1rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+            overflow-x: auto;
+        }
+
+        nav a {
+            text-decoration: none;
+            border: none;
+            background: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            white-space: nowrap;
+            transition: var(--transition);
+            color: var(--dark-color);
+        }
+
+        nav a:hover {
+            background-color: rgba(67, 97, 238, 0.1);
+            color: var(--primary-color);
+        }
+
+        nav a.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        nav a.active:hover {
+            background-color: var(--secondary-color);
+        }
+
+        /* Main Content Styles */
+        main {
+            padding: 1.5rem;
+        }
+
+        .page-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .page-header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--dark-color);
+        }
+
+        .page-header p {
+            color: var(--gray-color);
+            margin: 0;
+        }
+
+        /* Search Container */
+        .search-container {
+            position: relative;
+            margin-bottom: 1.5rem;
+            max-width: 400px;
+        }
+
+        .search-container input {
+            width: 100%;
+            padding: 0.75rem 0.75rem 0.75rem 2.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            transition: var(--transition);
+        }
+
+        .search-container input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-color);
+        }
+
+        /* Table Styles */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            font-weight: 600;
+            color: var(--dark-color);
+            background-color: rgba(248, 249, 250, 0.7);
+            position: sticky;
+            top: 0;
+        }
+
+        tr:hover {
+            background-color: rgba(67, 97, 238, 0.05);
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .action-btn {
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 0.25rem;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            background: none;
+            border: none;
+        }
+
+        .edit-btn {
+            color: var(--primary-color);
+        }
+
+        .edit-btn:hover {
+            background-color: rgba(67, 97, 238, 0.1);
+        }
+
+        .delete-btn {
+            color: var(--danger-color);
+        }
+
+        .delete-btn:hover {
+            background-color: rgba(247, 37, 133, 0.1);
+        }
+
+        /* Edit Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 0.75rem;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: var(--shadow);
+        }
+
+        .modal-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            color: var(--dark-color);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+
+        .form-group input, 
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            transition: var(--transition);
+        }
+
+        .form-group input:focus, 
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+            border: none;
+        }
+
+        .btn-secondary {
+            background-color: var(--gray-color);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: var(--gray-color);
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--border-color);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            header {
+                padding: 0.75rem 1rem;
+            }
+
+            nav {
+                padding: 0.75rem 1rem;
+            }
+
+            main {
+                padding: 1rem;
+            }
+
+            th, td {
+                padding: 0.75rem;
+            }
+
+            .modal-content {
+                margin: 1rem;
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <span class="logo-icon">👥</span>
+            <span>Admin Panel</span>
+        </div>
+        <button class="logout-btn" id="logoutBtn">Logout</button>
+    </header>
+
+    <nav>
+        <a href="#">Categories</a>
+        <a href="#" class="active">Users</a>
+        <a href="#">Products</a>
+        <a href="#">Orders</a>
+        <a href="#">Banners</a>
+        <a href="#">Reports</a>
+        <a href="#">Feedback</a>
+    </nav>
+
+    <main>
+        <div class="page-header">
+            <h1>Manage Users</h1>
+            <p>View, edit or delete users.</p>
+        </div>
+
+        <div class="search-container">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchUsers" placeholder="Search users by name or email...">
+        </div>
+        
+        <table id="userTable">
+            <thead>
+                <tr>
+                    <th>Profile</th>
+                    <th>Email</th>
+                    <th>Location</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr data-id="1">
+                    <td>555</td>
+                    <td>sss123@gmail.com</td>
+                    <td>gargari, darrang, Assam</td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="action-btn edit-btn" onclick="openEditModal(1)" title="Edit">☒</button>
+                            <button class="action-btn delete-btn" onclick="deleteUser(1)" title="Delete">☐</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr data-id="2">
+                    <td>add</td>
+                    <td>dd4839@gmail.com</td>
+                    <td>gargari, darrang, Assam</td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="action-btn edit-btn" onclick="openEditModal(2)" title="Edit">☒</button>
+                            <button class="action-btn delete-btn" onclick="deleteUser(2)" title="Delete">☐</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr data-id="3">
+                    <td>bbb</td>
+                    <td>bbb839@gmail.com</td>
+                    <td>gargari, darrang, Assam</td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="action-btn edit-btn" onclick="openEditModal(3)" title="Edit">☒</button>
+                            <button class="action-btn delete-btn" onclick="deleteUser(3)" title="Delete">☐</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr data-id="4">
+                    <td>vvv</td>
+                    <td>vvv839@gmail.com</td>
+                    <td>bihee, darrang, Assam</td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="action-btn edit-btn" onclick="openEditModal(4)" title="Edit">☒</button>
+                            <button class="action-btn delete-btn" onclick="deleteUser(4)" title="Delete">☐</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr data-id="5">
+                    <td>asa</td>
+                    <td>asa839@gmail.com</td>
+                    <td>drmacusi, udalguri, Assam</td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="action-btn edit-btn" onclick="openEditModal(5)" title="Edit">☒</button>
+                            <button class="action-btn delete-btn" onclick="deleteUser(5)" title="Delete">☐</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr data-id="6">
+                    <td>ppp</td>
+                    <td>ppp839@gmail.com</td>
+                    <td>khalbari, naogao, Assam</td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="action-btn edit-btn" onclick="openEditModal(6)" title="Edit">☒</button>
+                            <button class="action-btn delete-btn" onclick="deleteUser(6)" title="Delete">☐</button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </main>
+
+    <!-- Edit User Modal -->
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit User</h2>
+            </div>
+            <form id="editUserForm">
+                <input type="hidden" id="editUserId">
+                
+                <div class="form-group">
+                    <label for="editProfileName">Profile Name</label>
+                    <input type="text" id="editProfileName" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="editEmail">Email</label>
+                    <input type="email" id="editEmail" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="editPhone">Phone</label>
+                    <input type="tel" id="editPhone">
+                </div>
+                
+                <div class="form-group">
+                    <label for="editState">State</label>
+                    <input type="text" id="editState">
+                </div>
+                
+                <div class="form-group">
+                    <label for="editDistrict">District</label>
+                    <input type="text" id="editDistrict">
+                </div>
+                
+                <div class="form-group">
+                    <label for="editVillage">Village</label>
+                    <input type="text" id="editVillage">
+                </div>
+                
+                <div class="form-group">
+                    <label for="editBio">Bio</label>
+                    <textarea id="editBio" rows="3"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="editProfileImage">Profile Image URL</label>
+                    <input type="url" id="editProfileImage">
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Sample user data (in a real app, this would come from an API)
+        const users = [
+            { 
+                id: 1, 
+                profile: "555", 
+                email: "sss123@gmail.com", 
+                phone: "1234567895",
+                state: "Assam",
+                district: "darrang",
+                village: "gargari",
+                bio: "",
+                profileImage: ""
+            },
+            { 
+                id: 2, 
+                profile: "add", 
+                email: "dd4839@gmail.com", 
+                phone: "",
+                state: "Assam",
+                district: "darrang",
+                village: "gargari",
+                bio: "",
+                profileImage: ""
+            },
+            { 
+                id: 3, 
+                profile: "bbb", 
+                email: "bbb839@gmail.com", 
+                phone: "",
+                state: "Assam",
+                district: "darrang",
+                village: "gargari",
+                bio: "",
+                profileImage: ""
+            },
+            { 
+                id: 4, 
+                profile: "vvv", 
+                email: "vvv839@gmail.com", 
+                phone: "",
+                state: "Assam",
+                district: "darrang",
+                village: "bihee",
+                bio: "",
+                profileImage: ""
+            },
+            { 
+                id: 5, 
+                profile: "asa", 
+                email: "asa839@gmail.com", 
+                phone: "",
+                state: "Assam",
+                district: "udalguri",
+                village: "drmacusi",
+                bio: "",
+                profileImage: ""
+            },
+            { 
+                id: 6, 
+                profile: "ppp", 
+                email: "ppp839@gmail.com", 
+                phone: "",
+                state: "Assam",
+                district: "naogao",
+                village: "khalbari",
+                bio: "",
+                profileImage: ""
+            }
+        ];
+
+        // Search users
+        document.getElementById('searchUsers').addEventListener('keyup', function() {
+            const filter = this.value.toLowerCase();
+            const rows = document.querySelectorAll("#userTable tbody tr");
+            
+            rows.forEach(row => {
+                const profile = row.cells[0].textContent.toLowerCase();
+                const email = row.cells[1].textContent.toLowerCase();
+                
+                if (profile.includes(filter) || email.includes(filter)) {
+                    row.style.display = "";
+                } else {
+                    row.style.display = "none";
+                }
+            });
+        });
+
+        // Open edit modal
+        function openEditModal(userId) {
+            const user = users.find(u => u.id === userId);
+            if (!user) return;
+            
+            document.getElementById('editUserId').value = user.id;
+            document.getElementById('editProfileName').value = user.profile;
+            document.getElementById('editEmail').value = user.email;
+            document.getElementById('editPhone').value = user.phone;
+            document.getElementById('editState').value = user.state;
+            document.getElementById('editDistrict').value = user.district;
+            document.getElementById('editVillage').value = user.village;
+            document.getElementById('editBio').value = user.bio;
+            document.getElementById('editProfileImage').value = user.profileImage;
+            
+            document.getElementById('editModal').style.display = 'flex';
+        }
+
+        // Close edit modal
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+
+        // Save edited user
+        document.getElementById('editUserForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const userId = parseInt(document.getElementById('editUserId').value);
+            const userIndex = users.findIndex(u => u.id === userId);
+            
+            if (userIndex !== -1) {
+                users[userIndex] = {
+                    ...users[userIndex],
+                    profile: document.getElementById('editProfileName').value,
+                    email: document.getElementById('editEmail').value,
+                    phone: document.getElementById('editPhone').value,
+                    state: document.getElementById('editState').value,
+                    district: document.getElementById('editDistrict').value,
+                    village: document.getElementById('editVillage').value,
+                    bio: document.getElementById('editBio').value,
+                    profileImage: document.getElementById('editProfileImage').value
+                };
+                
+                // Update the table row
+                const row = document.querySelector(`#userTable tr[data-id="${userId}"]`);
+                if (row) {
+                    row.cells[0].textContent = users[userIndex].profile;
+                    row.cells[1].textContent = users[userIndex].email;
+                    row.cells[2].textContent = `${users[userIndex].village}, ${users[userIndex].district}, ${users[userIndex].state}`;
+                }
+                
+                closeEditModal();
+                alert('User updated successfully!');
+            }
+        });
+
+        // Delete user
+        function deleteUser(userId) {
+            if (confirm("Are you sure you want to delete this user?")) {
+                const userIndex = users.findIndex(u => u.id === userId);
+                if (userIndex !== -1) {
+                    users.splice(userIndex, 1);
+                    const row = document.querySelector(`#userTable tr[data-id="${userId}"]`);
+                    if (row) row.remove();
+                    alert('User deleted successfully!');
+                }
+            }
+        }
+
+        // Logout button
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            if (confirm('Are you sure you want to logout?')) {
+                alert('Logged out successfully!');
+                // In a real app, you would redirect to logout page
+                // window.location.href = '/logout';
+            }
+        });
+
+        // Close modal when clicking outside
+        window.addEventListener('click', (e) => {
+            if (e.target === document.getElementById('editModal')) {
+                closeEditModal();
+            }
+        });
+    </script>
+</body>
+</html>

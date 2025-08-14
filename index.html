@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <title>Category Page</title>
+  <style>
+    :root {
+      --primary: #FF6B6B;
+      --secondary: #4ECDC4;
+      --dark: #292F36;
+      --light: #F7FFF7;
+      --accent: #FFE66D;
+      --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    body {
+      background-color: var(--light);
+      color: var(--dark);
+      padding-bottom: 80px;
+      line-height: 1.6;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 20px;
+      box-shadow: var(--shadow);
+      animation: fadeIn 0.5s ease-out;
+    }
+
+    .logo {
+      font-size: 24px;
+      color: var(--primary);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+    }
+
+    .logo i {
+      margin-right: 8px;
+    }
+
+    .notification-icon {
+      position: relative;
+      cursor: pointer;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: var(--transition);
+    }
+
+    .notification-icon:hover {
+      background-color: rgba(255, 107, 107, 0.1);
+    }
+
+    .notification-icon i {
+      font-size: 20px;
+      color: var(--dark);
+    }
+
+    .notification-dropdown {
+      position: absolute;
+      top: 50px;
+      right: 0;
+      width: 280px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      padding: 20px;
+      display: none;
+      z-index: 1000;
+      transform-origin: top right;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .notification-dropdown.show {
+      display: block;
+    }
+
+    .notification-dropdown h4 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: var(--dark);
+    }
+
+    .notification-dropdown p {
+      font-size: 14px;
+      color: #666;
+      padding: 8px 0;
+    }
+
+    .container {
+      padding: 20px;
+      animation: fadeIn 0.6s ease-out;
+    }
+
+    /* Banner Carousel Styles */
+    .banner-container {
+      position: relative;
+      width: 100%;
+      height: 180px;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 30px;
+      box-shadow: var(--shadow);
+    }
+
+    .banner-carousel {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.5s ease-in-out;
+    }
+
+    .banner-slide {
+      min-width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    .banner-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .banner-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 20px;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.1), rgba(0,0,0,0.5));
+    }
+
+    .banner-content h2 {
+      font-size: 24px;
+      font-weight: 700;
+      color: white;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+      margin-bottom: 10px;
+    }
+
+    .banner-content button {
+      background-color: var(--primary);
+      border: none;
+      color: white;
+      padding: 10px 25px;
+      border-radius: 30px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 16px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      transition: var(--transition);
+      margin-top: 10px;
+    }
+
+    .banner-content button:hover {
+      background-color: #ff5252;
+      transform: scale(1.05);
+    }
+
+    .banner-indicators {
+      position: absolute;
+      bottom: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      z-index: 2;
+    }
+
+    .banner-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.5);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .banner-indicator.active {
+      background-color: white;
+      width: 20px;
+      border-radius: 4px;
+    }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 8px;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--dark);
+      position: relative;
+      display: inline-block;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .section-title::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 50px;
+      height: 3px;
+      background: var(--primary);
+      border-radius: 3px;
+    }
+
+    .section-subtitle {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 16px;
+      color: #666;
+      max-width: 300px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .categories {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .category-card {
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      text-align: center;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+      animation: fadeIn 0.5s ease-out;
+      will-change: transform;
+    }
+
+    .category-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+
+    .category-card:nth-child(1) { animation-delay: 0.1s; }
+    .category-card:nth-child(2) { animation-delay: 0.2s; }
+    .category-card:nth-child(3) { animation-delay: 0.3s; }
+    .category-card:nth-child(4) { animation-delay: 0.4s; }
+
+    .category-img-container {
+      height: 120px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .category-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: var(--transition);
+    }
+
+    .category-card:hover img {
+      transform: scale(1.05);
+    }
+
+    .category-title {
+      padding: 15px;
+      font-size: 16px;
+      font-weight: 600;
+      background: white;
+      color: var(--dark);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 70px;
+      background: #fff;
+      border-top: 1px solid #eee;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 1000;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+    }
+
+    .bottom-nav .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #888;
+      text-decoration: none;
+      padding: 8px 12px;
+      border-radius: 20px;
+      transition: var(--transition);
+    }
+
+    .bottom-nav .nav-item i {
+      font-size: 20px;
+      margin-bottom: 4px;
+      transition: var(--transition);
+    }
+
+    .bottom-nav .nav-item.active {
+      color: var(--primary);
+      background: rgba(255, 107, 107, 0.1);
+    }
+
+    .bottom-nav .nav-item.active i {
+      transform: translateY(-3px);
+    }
+
+    .bottom-nav .nav-item span {
+      transition: var(--transition);
+    }
+
+    .bottom-nav .nav-item.active span {
+      font-weight: 600;
+    }
+
+    /* Loading animation for images */
+    .img-loading {
+      background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Responsive adjustments */
+    @media (min-width: 400px) {
+      .banner-container {
+        height: 200px;
+      }
+      
+      .category-img-container {
+        height: 140px;
+      }
+    }
+
+    @media (min-width: 500px) {
+      .container {
+        max-width: 500px;
+        margin: 0 auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Nav -->
+  <div class="top-nav">
+    <div class="logo"><i class="fas fa-table-cells-large"></i>ShopEasy</div>
+    <div class="notification-icon" id="notificationIcon">
+      <i class="fas fa-bell" id="bell-icon"></i>
+      <div class="notification-dropdown" id="notificationDropdown">
+        <h4>Notifications</h4>
+        <p>No new notifications</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="container">
+    <!-- Banner Carousel -->
+    <div class="banner-container">
+      <div class="banner-carousel" id="bannerCarousel">
+        <!-- Slide 1 -->
+        <div class="banner-slide">
+          <div class="img-loading" style="width:100%;height:100%;"></div>
+          <img src="https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+               alt="Summer Collection" 
+               style="width:100%;height:100%;object-fit:cover;display:none;" 
+               onload="this.style.display='block';this.previousElementSibling.style.display='none'" />
+          <div class="banner-content">
+            <h2>Summer Sale Collection</h2>
+            <button>Shop Now</button>
+          </div>
+        </div>
+        
+        <!-- Slide 2 -->
+        <div class="banner-slide">
+          <div class="img-loading" style="width:100%;height:100%;"></div>
+          <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+               alt="New Arrivals" 
+               style="width:100%;height:100%;object-fit:cover;display:none;" 
+               onload="this.style.display='block';this.previousElementSibling.style.display='none'" />
+          <div class="banner-content">
+            <h2>New Arrivals</h2>
+            <button>Explore</button>
+          </div>
+        </div>
+        
+        <!-- Slide 3 -->
+        <div class="banner-slide">
+          <div class="img-loading" style="width:100%;height:100%;"></div>
+          <img src="https://images.unsplash.com/photo-1445205170230-053b83016050?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+               alt="Limited Offer" 
+               style="width:100%;height:100%;object-fit:cover;display:none;" 
+               onload="this.style.display='block';this.previousElementSibling.style.display='none'" />
+          <div class="banner-content">
+            <h2>Limited Time Offer</h2>
+            <button>Get 30% Off</button>
+          </div>
+        </div>
+      </div>
+      
+      <div class="banner-indicators" id="bannerIndicators">
+        <div class="banner-indicator active" data-slide="0"></div>
+        <div class="banner-indicator" data-slide="1"></div>
+        <div class="banner-indicator" data-slide="2"></div>
+      </div>
+    </div>
+
+    <!-- Categories -->
+    <h2 class="section-title">Explore Our Categories</h2>
+    <p class="section-subtitle">Browse through our wide range of product categories</p>
+
+    <div class="categories">
+      <div class="category-card">
+        <div class="category-img-container img-loading">
+          <img src="https://images.unsplash.com/photo-1555774698-0b77e0d5fac6?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" alt="Electronics" loading="lazy" onload="this.parentElement.classList.remove('img-loading')" />
+        </div>
+        <div class="category-title">Electronics</div>
+      </div>
+      <div class="category-card">
+        <div class="category-img-container img-loading">
+          <img src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" alt="Books" loading="lazy" onload="this.parentElement.classList.remove('img-loading')" />
+        </div>
+        <div class="category-title">Books</div>
+      </div>
+      <div class="category-card">
+        <div class="category-img-container img-loading">
+          <img src="https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" alt="Clothing" loading="lazy" onload="this.parentElement.classList.remove('img-loading')" />
+        </div>
+        <div class="category-title">Clothing</div>
+      </div>
+      <div class="category-card">
+        <div class="category-img-container img-loading">
+          <img src="https://images.unsplash.com/photo-1556905055-8f358a7a47b2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" alt="Home_good" loading="lazy" onload="this.parentElement.classList.remove('img-loading')" />
+        </div>
+        <div class="category-title">Home Goods</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <div class="bottom-nav">
+    <a href="index.html" class="nav-item active"><i class="fas fa-home"></i><span>Home</span></a>
+    <a href="allProducts.html" class="nav-item"><i class="fas fa-th"></i><span>Products</span></a>	
+    <a href="myprofile.html" class="nav-item"><i class="fas fa-user"></i><span>Profile</span></a>
+  </div>
+
+  <script>
+    // Notification dropdown toggle
+    const notificationIcon = document.getElementById('notificationIcon');
+    const dropdown = document.getElementById('notificationDropdown');
+    
+    notificationIcon.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dropdown.classList.toggle('show');
+    });
+    
+    // Close dropdown when clicking outside
+    document.addEventListener('click', () => {
+      dropdown.classList.remove('show');
+    });
+    
+    // Prevent dropdown from closing when clicking inside it
+    dropdown.addEventListener('click', (e) => {
+      e.stopPropagation();
+    });
+    
+    // Banner Carousel Functionality
+    const carousel = document.getElementById('bannerCarousel');
+    const indicators = document.querySelectorAll('.banner-indicator');
+    const slides = document.querySelectorAll('.banner-slide');
+    let currentSlide = 0;
+    let slideInterval;
+    const slideDuration = 3000; // 3 seconds
+    
+    function goToSlide(index) {
+      // Wrap around if at ends
+      if (index >= slides.length) index = 0;
+      if (index < 0) index = slides.length - 1;
+      
+      carousel.style.transform = `translateX(-${index * 100}%)`;
+      
+      // Update indicators
+      indicators.forEach((indicator, i) => {
+        indicator.classList.toggle('active', i === index);
+      });
+      
+      currentSlide = index;
+    }
+    
+    function nextSlide() {
+      goToSlide(currentSlide + 1);
+    }
+    
+    function startCarousel() {
+      slideInterval = setInterval(nextSlide, slideDuration);
+    }
+    
+    function stopCarousel() {
+      clearInterval(slideInterval);
+    }
+    
+    // Initialize carousel
+    function initCarousel() {
+      // Set initial position
+      carousel.style.width = `${slides.length * 100}%`;
+      slides.forEach(slide => {
+        slide.style.width = `${100 / slides.length}%`;
+      });
+      
+      // Add click handlers for indicators
+      indicators.forEach(indicator => {
+        indicator.addEventListener('click', () => {
+          const slideIndex = parseInt(indicator.getAttribute('data-slide'));
+          goToSlide(slideIndex);
+          stopCarousel();
+          startCarousel();
+        });
+      });
+      
+      // Start auto-rotation
+      startCarousel();
+      
+      // Pause on hover
+      carousel.parentElement.addEventListener('mouseenter', stopCarousel);
+      carousel.parentElement.addEventListener('mouseleave', startCarousel);
+    }
+    
+    // Initialize when DOM is loaded
+    document.addEventListener('DOMContentLoaded', initCarousel);
+    
+    // Add ripple effect to buttons
+    document.querySelectorAll('.banner-content button, .category-card').forEach(button => {
+      button.addEventListener('click', function(e) {
+        const x = e.pageX - this.getBoundingClientRect().left;
+        const y = e.pageY - this.getBoundingClientRect().top;
+        
+        const ripple = document.createElement('span');
+        ripple.className = 'ripple';
+        ripple.style.left = `${x}px`;
+        ripple.style.top = `${y}px`;
+        
+        this.appendChild(ripple);
+        
+        setTimeout(() => {
+          ripple.remove();
+        }, 1000);
+      });
+    });
+  </script>
+
+</body>
+</html>

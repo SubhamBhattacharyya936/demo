@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <title>My Orders</title>
+  <style>
+    :root {
+      --primary: #FF6B6B;
+      --secondary: #4ECDC4;
+      --dark: #292F36;
+      --light: #F7FFF7;
+      --accent: #FFE66D;
+      --shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      --transition: all 0.2s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #f5f5f5;
+      color: var(--dark);
+      padding-bottom: 70px;
+      line-height: 1.5;
+    }
+
+    /* Top Navigation */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 15px;
+      box-shadow: var(--shadow);
+    }
+
+    .logo {
+      font-size: 20px;
+      color: var(--primary);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+    }
+
+    .logo i {
+      margin-right: 8px;
+    }
+
+    .notification-icon {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .notification-icon i {
+      font-size: 18px;
+      color: var(--dark);
+    }
+
+    .notification-badge {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 8px;
+      height: 8px;
+      background: var(--primary);
+      border-radius: 50%;
+      border: 2px solid white;
+    }
+
+    /* Profile Info Section */
+    .profile-info {
+      display: flex;
+      align-items: center;
+      padding: 15px;
+      background: white;
+      margin-bottom: 10px;
+      position: relative;
+    }
+
+    .profile-image {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #eee;
+    }
+
+    .profile-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .profile-details {
+      flex-grow: 1;
+      margin-left: 15px;
+      overflow: hidden;
+    }
+
+    .profile-details h2 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .profile-details p {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .profile-settings {
+      position: relative;
+    }
+
+    .settings-btn {
+      background: none;
+      border: none;
+      font-size: 20px;
+      color: #666;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+
+    .settings-btn:active {
+      background-color: rgba(0,0,0,0.05);
+    }
+
+    .settings-dropdown {
+      position: absolute;
+      top: 45px;
+      right: 0;
+      background-color: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      width: 160px;
+      display: none;
+      z-index: 100;
+    }
+
+    .settings-dropdown ul {
+      list-style: none;
+    }
+
+    .settings-dropdown li {
+      padding: 12px 15px;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .settings-dropdown li:active {
+      background-color: #f5f5f5;
+    }
+
+    .settings-dropdown li i {
+      width: 20px;
+      text-align: center;
+    }
+
+    .logout {
+      color: var(--primary);
+    }
+
+    /* Quick Actions */
+    .quick-actions {
+      display: flex;
+      justify-content: space-around;
+      background: white;
+      padding: 15px 0;
+      margin-bottom: 15px;
+      border-radius: 0;
+    }
+
+    .quick-action {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+    }
+
+    .quick-action i {
+      font-size: 20px;
+      color: var(--primary);
+      margin-bottom: 5px;
+    }
+
+    .quick-action span {
+      font-size: 12px;
+      color: #666;
+    }
+
+    /* Order List */
+    .order-list {
+      background: white;
+      padding: 15px;
+      margin-bottom: 15px;
+    }
+
+    .order-list h2 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .order-list p.subtitle {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 15px;
+    }
+
+    .order-item {
+      padding: 15px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .order-item:last-child {
+      border-bottom: none;
+    }
+
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .order-id {
+      font-size: 14px;
+      font-weight: 500;
+      color: #444;
+    }
+
+    .order-date {
+      font-size: 13px;
+      color: #666;
+    }
+
+    .order-product {
+      display: flex;
+      margin-bottom: 10px;
+    }
+
+    .product-image {
+      width: 60px;
+      height: 60px;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-right: 12px;
+      flex-shrink: 0;
+      background: #eee;
+    }
+
+    .product-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .product-info {
+      flex-grow: 1;
+      min-width: 0;
+    }
+
+    .product-title {
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .product-price {
+      font-size: 14px;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .order-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .order-total {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .order-status {
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-pending {
+      background-color: #fff5e6;
+      color: #d97904;
+    }
+
+    .status-delivered {
+      background-color: #e6f7e6;
+      color: #2e8b57;
+    }
+
+    .status-shipped {
+      background-color: #e6f0ff;
+      color: #0052cc;
+    }
+
+    .status-cancelled {
+      background-color: #ffe6e6;
+      color: #d32f2f;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 60px;
+      background: #fff;
+      border-top: 1px solid #eee;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 100;
+    }
+
+    .bottom-nav .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: #888;
+      text-decoration: none;
+      padding: 5px;
+    }
+
+    .bottom-nav .nav-item i {
+      font-size: 20px;
+      margin-bottom: 2px;
+    }
+
+    .bottom-nav .nav-item.active {
+      color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+
+<!-- Top Nav -->
+<div class="top-nav">
+  <div class="logo"><i class="fas fa-table-cells-large"></i>ShopEasy</div>
+  <div class="notification-icon">
+    <i class="fas fa-bell"></i>
+    <div class="notification-badge"></div>
+  </div>
+</div>
+
+<!-- Profile Info -->
+<div class="profile-info">
+  <div class="profile-image">
+    <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80" alt="Profile" />
+  </div>
+
+  <div class="profile-details">
+    <h2>John Doe</h2>
+    <p class="email">john.doe@example.com</p>
+    <p class="followers">128 Followers</p>
+  </div>
+
+  <div class="profile-settings">
+    <button class="settings-btn"><i class="fas fa-cog"></i></button>
+    <div class="settings-dropdown" id="settingsDropdown">
+      <ul>
+        <li><i class="fas fa-user"></i> Edit Profile</li>
+        <li><i class="fas fa-comment-alt"></i> Feedback</li>
+        <li class="logout"><i class="fas fa-sign-out-alt"></i> Logout</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="quick-actions">
+  <a href="myprofile.html" class="quick-action">
+    <i class="fas fa-box"></i>
+    <span>Products</span>
+  </a>
+  <a href="addproduct.html" class="quick-action">
+    <i class="fas fa-plus-circle"></i>
+    <span>Add</span>
+  </a>
+  <a href="customerorder.html" class="quick-action">
+    <i class="fas fa-user"></i>
+    <span>Customers</span>
+  </a>
+</div>
+
+<!-- Order List -->
+<section class="order-list">
+  <h2>My Orders</h2>
+  <p class="subtitle">View the status and details of your past orders</p>
+  
+  <div class="order-item">
+    <div class="order-header">
+      <span class="order-id">Order #5432454</span>
+      <span class="order-date">24-07-2025</span>
+    </div>
+    
+    <div class="order-product">
+      <div class="product-image">
+        <img src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80" alt="Python Book" />
+      </div>
+      <div class="product-info">
+        <div class="product-title">Python Programming Book</div>
+        <div class="product-price">₹234.00</div>
+      </div>
+    </div>
+    
+    <div class="order-footer">
+      <span class="order-total">Total: ₹234.00</span>
+      <span class="order-status status-pending">Pending</span>
+    </div>
+  </div>
+  
+  <div class="order-item">
+    <div class="order-header">
+      <span class="order-id">Order #5432453</span>
+      <span class="order-date">22-07-2025</span>
+    </div>
+    
+    <div class="order-product">
+      <div class="product-image">
+        <img src="https://images.unsplash.com/photo-1555774698-0b77e0d5fac6?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80" alt="Smart Light" />
+      </div>
+      <div class="product-info">
+        <div class="product-title">Smart LED Light</div>
+        <div class="product-price">₹120.00</div>
+      </div>
+    </div>
+    
+    <div class="order-footer">
+      <span class="order-total">Total: ₹120.00</span>
+      <span class="order-status status-delivered">Delivered</span>
+    </div>
+  </div>
+  
+  <div class="order-item">
+    <div class="order-header">
+      <span class="order-id">Order #5432452</span>
+      <span class="order-date">20-07-2025</span>
+    </div>
+    
+    <div class="order-product">
+      <div class="product-image">
+        <img src="https://images.unsplash.com/photo-1556905055-8f358a7a47b2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80" alt="Desk Lamp" />
+      </div>
+      <div class="product-info">
+        <div class="product-title">Modern Desk Lamp</div>
+        <div class="product-price">₹180.00</div>
+      </div>
+    </div>
+    
+    <div class="order-footer">
+      <span class="order-total">Total: ₹180.00</span>
+      <span class="order-status status-shipped">Shipped</span>
+    </div>
+  </div>
+</section>
+
+<!-- Bottom Navigation -->
+<div class="bottom-nav">
+  <a href="index.html" class="nav-item"><i class="fas fa-home"></i><span>Home</span></a>
+  <a href="allProducts.html" class="nav-item"><i class="fas fa-th"></i><span>Products</span></a>
+  <a href="myprofile.html" class="nav-item active"><i class="fas fa-user"></i><span>Profile</span></a>
+</div>
+
+<script>
+  // Settings dropdown toggle
+  const settingsBtn = document.querySelector('.settings-btn');
+  const settingsDropdown = document.getElementById('settingsDropdown');
+  
+  settingsBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    settingsDropdown.style.display = settingsDropdown.style.display === 'block' ? 'none' : 'block';
+  });
+  
+  // Close dropdown when clicking outside
+  document.addEventListener('click', (e) => {
+    if (!settingsBtn.contains(e.target)) {
+      settingsDropdown.style.display = 'none';
+    }
+  });
+
+  // Order item click handler
+  document.querySelectorAll('.order-item').forEach(item => {
+    item.addEventListener('click', function() {
+      // In a real app, you would navigate to order details
+      const orderId = this.querySelector('.order-id').textContent;
+      console.log(`Viewing order: ${orderId}`);
+    });
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Public Profile</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Arial', sans-serif;
+  background-color: #f5f5f5;
+}
+
+.container {
+  max-width: 500px;
+  margin: 0 auto;
+  padding-bottom: 80px; /* for bottom nav spacing */
+}
+
+.profile-header {
+  text-align: center;
+  padding: 20px;
+}
+
+.profile-header img {
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid #ff6600;
+}
+
+.profile-header h2 {
+  margin: 10px 0 5px;
+  font-size: 20px;
+  color: #333;
+}
+
+.profile-header p {
+  font-size: 14px;
+  color: #888;
+}
+
+.profile-stats {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  margin: 20px 0;
+}
+
+.profile-stats div {
+  text-align: center;
+}
+
+.profile-stats span {
+  font-weight: bold;
+  color: #333;
+  display: block;
+  font-size: 16px;
+}
+
+.report-btn {
+  display: block;
+  width: 90%;
+  max-width: 300px;
+  margin: 20px auto;
+  padding: 12px;
+  background-color: #ff6600;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.report-btn:hover {
+  background-color: #e65c00;
+}
+
+.report-box {
+  display: none;
+  position: fixed;
+  z-index: 9999;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0,0,0,0.6);
+  justify-content: center;
+  align-items: center;
+}
+
+.report-box-content {
+  background-color: #fff;
+  padding: 25px;
+  border-radius: 12px;
+  width: 92%;
+  max-width: 420px;
+  position: relative;
+  box-shadow: 0 0 12px rgba(0,0,0,0.2);
+  text-align: center;
+}
+
+.report-box h3 {
+  margin-bottom: 20px;
+  font-size: 18px;
+  color: #333;
+}
+
+.report-box textarea {
+  width: 100%;
+  height: 100px;
+  resize: none;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 10px;
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+.report-box button {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin-top: 10px;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: 0.3s ease-in-out;
+}
+
+.report-box .submit {
+  background-color: #ff6600;
+  color: white;
+}
+
+.report-box .submit:hover {
+  background-color: #e65c00;
+}
+
+.report-box .cancel {
+  background-color: #ddd;
+  color: #333;
+  margin-top: 10px;
+}
+
+.report-box .cancel:hover {
+  background-color: #ccc;
+}
+
+.report-box .close {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  font-size: 24px;
+  color: #888;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  background-color: #fff;
+  border-top: 1px solid #ccc;
+  display: flex;
+  justify-content: space-around;
+  padding: 8px 0;
+  z-index: 1000;
+}
+
+.bottom-nav a {
+  text-decoration: none;
+  color: #666;
+  font-size: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.bottom-nav a.active,
+.bottom-nav a:hover {
+  color: #ff6600;
+}
+
+
+  </style>
+</head>
+<body>
+
+<!-- Top Navigation -->
+<div class="top-nav">
+  <div class="logo"><i class="fas fa-table-cells-large"></i></div>
+  <div><i class="fas fa-bell"></i></div>
+</div>
+
+<!-- Profile Section -->
+<div class="profile-header">
+  <img src="img2.png" alt="Profile Picture">
+  <h2>bbb</h2>
+  <p>bbb839@gmail.com</p>
+  <p>1 Followers</p>
+  <p>hello moon</p>
+
+  <div class="buttons">
+        <button id="followBtn">Unfollow</button>
+        <button id="reportBtn">Report</button>
+   </div>
+
+</div>
+
+<!-- Products -->
+<section class="product-section">
+  <h3>Products by bbb</h3>
+  <div class="products-grid">
+    <div class="product-card">
+      <img src="https://placehold.co/600x400" alt="light">
+      <div class="product-info">
+        <h4>light</h4>
+        <p>Light is a light</p>
+        <div class="price">₹ 432.00</div>
+        <div class="actions">
+          <i class="far fa-heart"></i>
+          <button>Buy</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <img src="https://placehold.co/600x400" alt="lamp">
+      <div class="product-info">
+        <h4>lamp</h4>
+        <p>Lamp is a light</p>
+        <div class="price">₹ 987.00</div>
+        <div class="actions">
+          <i class="far fa-heart"></i>
+          <button>Buy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<!-- Report Modal -->
+<div class="report-overlay" id="reportOverlay">
+  <div class="report-box">
+    <button class="close" id="reportClose">&times;</button>
+    <h3>Report bbb</h3>
+
+    <label for="reportReason">Reason for reporting</label>
+    <textarea id="reportReason"
+      placeholder="Please provide details about why you are reporting this user."></textarea>
+
+    <button class="btn report-submit" id="reportSubmit">Submit Report</button>
+    <button class="btn report-cancel" id="reportCancel">Cancel</button>
+  </div>
+</div>
+
+</section>
+
+<!-- Bottom Navigation -->
+<div class="bottom-nav">
+  <a href="index.html" class="nav-item"><i class="fas fa-home"></i><span>Home</span></a>
+  <a href="allProducts.html" class="nav-item"><i class="fas fa-th"></i><span>Products</span></a>
+  <a href="profile.html" class="nav-item active"><i class="fas fa-user"></i><span>Profile</span></a>
+</div>
+
+<script>
+// === Report modal logic ===
+const reportBtn     = document.querySelector('.buttons button:nth-child(2)'); // “Report” button
+const overlay       = document.getElementById('reportOverlay');
+const closeBtn      = document.getElementById('reportClose');
+const cancelBtn     = document.getElementById('reportCancel');
+const submitBtn     = document.getElementById('reportSubmit');
+const reasonField   = document.getElementById('reportReason');
+
+function openReport(){ overlay.style.display='flex'; }
+function closeReport(){ overlay.style.display='none'; reasonField.value=''; }
+
+reportBtn .addEventListener('click', openReport);
+closeBtn  .addEventListener('click', closeReport);
+cancelBtn .addEventListener('click', closeReport);
+
+// Demo “submit” handler – replace with AJAX/fetch as needed
+submitBtn.addEventListener('click', () => {
+  const txt = reasonField.value.trim();
+  if(!txt){ alert('Please enter a reason.'); return; }
+  alert('Report submitted. Thank you!');
+  closeReport();
+});
+
+// === Follow/Unfollow toggle ===
+const followBtn = document.getElementById('followBtn');
+let following = true; // or false depending on server
+
+followBtn.addEventListener('click', () => {
+  following = !following;
+  followBtn.textContent = following ? 'Unfollow' : 'Follow';
+  followBtn.style.backgroundColor = following ? 'white' : 'orange';
+  followBtn.style.color = following ? '#333' : '#fff';
+});
+
+
+</script>
+
+
+</body>
+</html>
